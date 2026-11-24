@@ -14,10 +14,11 @@ para comparar.
 """
 
 import pandas as pd
+from graficos import pedir_columna
 
 # Textos que en nuestro CSV significan "no hay dato"
 VALORES_RAROS = ["", "n/d", "--"]
-
+VALORES_SI = ["si", "s", "y", "yes"]
 
 def describir(datos):
     print("\n" + "=" * 50)
@@ -78,3 +79,49 @@ def describir(datos):
     if "calidad" in datos.columns:
         print("\n6) Cuántas filas hay de cada calidad del aire:")
         print(datos["calidad"].value_counts().to_string())
+
+def columna_mostrar(datos, columnaSort):
+    columnas = [columnaSort]
+    for columna in datos.columns.drop(columnaSort):
+        columnAdd = input(f"Desea agregar esta columna '{columna}'?(si or 1, no or 0): ")
+        if columnAdd.lower() in VALORES_SI or columnAdd.lower() == "1" :
+            columnas.append(columna)
+    return columnas
+
+def ordenar_By(datos):
+    columnasToShow = datos.columns
+    ordenarBy = pedir_columna(datos, "Escoja la columna a ordenar", "NO2")
+    if (ordenarBy not in datos.columns) and ordenarBy is None:
+        print("Error al momento de escoger la columna")
+        return
+    allOrNotColumns = input("Desea escoger las columnas?(si or 1, no or 0): ")
+    if allOrNotColumns.lower() in VALORES_SI or allOrNotColumns == "1":
+        columnasToShow = columna_mostrar(datos, ordenarBy)        
+    dataToShow = datos.sort_values(ordenarBy, ascending=False)
+
+    print(dataToShow[columnasToShow].head(8))
+
+def isdatosNumeric(datos):
+    if datos.select_dtypes(include="number").shape[1] == 0:
+        print("⚠️  Todavía no hay columnas numéricas: todo es texto.")
+        print("   Primero limpia los datos (opción 3).")
+        return False
+    return True
+
+def most_Contaminate(datos):
+    # Si no hay columnas numéricas, no se puede dibujar nada
+    if not isdatosNumeric(datos):
+        return
+    datosMostCont = datos.groupby("estacion")
+    mostContaminate = datosMostCont[["NO2", "PM10"]].mean().round(2)
+    print(mostContaminate)
+
+def check_umbral_By(datos):
+    if not isdatosNumeric(datos):
+        return
+    columna = pedir_columna(datos, "Escoja la columna a revisar en el umbral", datos.columns[0])
+    umbralPM10 = input("Dime el umbral que deseas revisar de PM10: ")
+    dataUmbral = datos[(datos["PM10"] > float(umbralPM10))].groupby(columna)
+    dataUmbral = dataUmbral["hora"].size()
+
+    print(dataUmbral)
