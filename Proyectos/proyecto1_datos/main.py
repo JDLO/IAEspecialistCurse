@@ -35,6 +35,8 @@ def mostrar_menu():
     print("  4. Gráficos")
     print("  5. Guardar el CSV limpio")
     print("  6. Ordenar por columna")
+    print("  7. Estacion más contaminada")
+    print("  8. Umbral PM10 por columna")
     print("  0. Salir")
     print("=" * 50)
 
