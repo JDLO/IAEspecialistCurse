@@ -56,7 +56,7 @@ def elegir_columnas(datos, objetivo):
     return X, y
 
 
-def dividir(X, y):
+def dividir(X, y, stratif=None):
     """
     Separa los datos en dos partes:
         - ENTRENAMIENTO (80 %): el modelo aprende con estas filas.
@@ -66,7 +66,7 @@ def dividir(X, y):
     así todos en clase obtenemos los mismos resultados.
     """
     X_entreno, X_prueba, y_entreno, y_prueba = train_test_split(
-        X, y, test_size=0.2, random_state=42
+        X, y, test_size=0.2, random_state=42, stratify=stratif
     )
     print(f"\nDivido los datos: {len(X_entreno)} filas para entrenar y {len(X_prueba)} para el examen.")
     return X_entreno, X_prueba, y_entreno, y_prueba

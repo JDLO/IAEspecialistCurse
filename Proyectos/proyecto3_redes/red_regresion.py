@@ -40,7 +40,7 @@ def red_regresion(datos):
     X, y = elegir_columnas(datos, objetivo)
     if X is None:
         return
-    X_entreno, X_prueba, y_entreno, y_prueba = dividir(X, y)
+    X_entreno, X_prueba, y_entreno, y_prueba = dividir(X, y, stratif=y)
 
     # ESCALAR (fit solo con entrenamiento)
     escalador = StandardScaler()
